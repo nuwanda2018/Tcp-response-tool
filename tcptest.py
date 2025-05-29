@@ -6,12 +6,12 @@ import os
 import datetime
 
 ctk.set_appearance_mode("system")  # 可切换 "light" "dark" "system"  修改部分注释
-ctk.set_default_color_theme("blue")  # 可选 "blue" "green" "dark-blue"
+# ctk.set_default_color_theme("light")  # 可选 "blue" "green" "dark-blue"
 
 class TCPServerApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("TCP测试工具 v3.0")
+        self.root.title("TCP测试工具 v3.0.1")
         self.root.geometry("1200x780")
         self.response_rules = {}
         self.server_threads = {}
@@ -24,7 +24,7 @@ class TCPServerApp:
 
     def create_widgets(self):
         # 标题栏
-        title = ctk.CTkLabel(self.root, text="TCP测试工具 v3.0", font=ctk.CTkFont(size=24, weight="bold"))
+        title = ctk.CTkLabel(self.root, text="TCP测试工具 v3.0.1", font=ctk.CTkFont(size=24, weight="bold"))
         title.pack(pady=(18,7))
 
         # 顶部设置区
@@ -50,7 +50,7 @@ class TCPServerApp:
         self.btn_remove = ctk.CTkButton(server_group, text="移除选中", command=self.remove_listener, width=100, fg_color="#f87171", hover_color="#dc2626", text_color="white")
         self.btn_remove.grid(row=0, column=5, padx=5, pady=6)
 
-        self.listbox_listeners = ctk.CTkTextbox(server_group, height=38, width=500, font=("微软雅黑", 13), corner_radius=8, wrap="none", border_width=1)
+        self.listbox_listeners = ctk.CTkTextbox(server_group, height=150, width=500, font=("宋体", 13), corner_radius=8, wrap="none", border_width=1)
         self.listbox_listeners.grid(row=1, column=0, columnspan=6, padx=5, pady=(2,8), sticky="ew")
         self.listbox_listeners.configure(state="disabled")
 
@@ -67,6 +67,9 @@ class TCPServerApp:
         self.btn_start.pack(padx=12, pady=(15,8))
         self.btn_stop = ctk.CTkButton(control_group, text="停止所有服务器", command=self.stop_all_servers, width=150, state="disabled", fg_color="#f59e42", hover_color="#ea580c")
         self.btn_stop.pack(padx=12, pady=(2,15))
+   
+      
+        self.btn_stop.pack(side="left", padx=10, pady=0)
 
         # 日志区
         log_frame = ctk.CTkFrame(self.root, fg_color="transparent")
@@ -76,14 +79,14 @@ class TCPServerApp:
         status_group = ctk.CTkFrame(log_frame, corner_radius=15)
         status_group.pack(side="left", fill="both", expand=True, padx=(0,10), pady=0)
         ctk.CTkLabel(status_group, text="网络连接状态日志", font=ctk.CTkFont(size=17, weight="bold")).pack(anchor="w", padx=18, pady=(10,0))
-        self.text_status_log = ctk.CTkTextbox(status_group, height=330, font=("微软雅黑", 12), corner_radius=10, wrap="word", border_width=1)
+        self.text_status_log = ctk.CTkTextbox(status_group, height=330, font=("宋体", 12), corner_radius=10, wrap="word", border_width=1)
         self.text_status_log.pack(fill="both", expand=True, padx=16, pady=(6,16))
 
         # 数据日志
         data_group = ctk.CTkFrame(log_frame, corner_radius=15)
         data_group.pack(side="right", fill="both", expand=True, padx=(10,0), pady=0)
         ctk.CTkLabel(data_group, text="数据响应日志", font=ctk.CTkFont(size=17, weight="bold")).pack(anchor="w", padx=18, pady=(10,0))
-        self.text_data_log = ctk.CTkTextbox(data_group, height=330, font=("微软雅黑", 12), corner_radius=10, wrap="word", border_width=1)
+        self.text_data_log = ctk.CTkTextbox(data_group, height=330, font=("宋体", 12), corner_radius=10, wrap="word", border_width=1)
         self.text_data_log.pack(fill="both", expand=True, padx=16, pady=(6,4))
         filter_frame = ctk.CTkFrame(data_group, fg_color="transparent")
         filter_frame.pack(fill="x", padx=16, pady=(0,10))
@@ -93,7 +96,7 @@ class TCPServerApp:
         # 主题切换
         theme_frame = ctk.CTkFrame(self.root, fg_color="transparent")
         theme_frame.pack(side="bottom", anchor="e", fill="x", padx=22, pady=(0,6))
-        ctk.CTkLabel(theme_frame, text="主题:", font=("微软雅黑", 11)).pack(side="left", padx=(0,4))
+        ctk.CTkLabel(theme_frame, text="主题:", font=("宋体", 11)).pack(side="left", padx=(0,4))
         self.theme_option = ctk.CTkOptionMenu(theme_frame, values=["system","light","dark"], command=self.change_theme, width=100)
         self.theme_option.set("system")
         self.theme_option.pack(side="left", padx=0)
@@ -116,7 +119,7 @@ class TCPServerApp:
         filter_window.grab_set()
         filter_window.resizable(False, False)
 
-        ctk.CTkLabel(filter_window, text="请选择过滤模式：", font=("微软雅黑", 13)).pack(pady=(18,0))
+        ctk.CTkLabel(filter_window, text="请选择过滤模式：", font=("宋体", 13)).pack(pady=(18,0))
 
         mode_var = ctk.StringVar(value="multi")
         rb_multi = ctk.CTkRadioButton(filter_window, text="多选", variable=mode_var, value="multi")
@@ -243,17 +246,27 @@ class TCPServerApp:
             messagebox.showerror("错误", f"无效的端口号: {str(e)}", parent=self.root)
 
     def remove_listener(self):
-        # 仅移除最后一行（可自定义为弹窗选择移除）
-        if self.listeners_data:
-            self.listeners_data.pop()
-            self.update_listeners_box()
+            # 获取用户在监听列表中选中的条目
+            selected_text = self.listbox_listeners.get("sel.first", "sel.last")
+            selected_listener = selected_text.strip()
+
+            if not selected_listener:
+                messagebox.showinfo("提示", "请先选中要移除的监听地址", parent=self.root)
+                return
+
+            if selected_listener in self.listeners_data:
+                self.listeners_data.remove(selected_listener)
+                self.update_listeners_box()
+                self.log_status_message(f"监听地址已移除: {selected_listener}")
+            else:
+                messagebox.showerror("错误", "未找到选中的监听地址", parent=self.root)
 
     def update_listeners_box(self):
         self.listbox_listeners.configure(state="normal")
         self.listbox_listeners.delete("0.0", ctk.END)
         for l in self.listeners_data:
             self.listbox_listeners.insert(ctk.END, l + "\n")
-        self.listbox_listeners.configure(state="disabled")
+        self.listbox_listeners.configure(state="normal")  # 允许交互
 
     def start_all_servers(self):
         self.server_running = True
