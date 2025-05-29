@@ -5,7 +5,7 @@ import threading
 import os
 import datetime
 
-ctk.set_appearance_mode("system")  # 可切换 "light" "dark" "system"  gitttt
+ctk.set_appearance_mode("system")  # 可切换 "light" "dark" "system"  修改部分注释
 ctk.set_default_color_theme("blue")  # 可选 "blue" "green" "dark-blue"
 
 class TCPServerApp:
