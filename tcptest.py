@@ -106,7 +106,7 @@ class TCPServerApp:
 
         # 初始化监听列表数据
         self.listeners_data = []
-
+    
     def change_theme(self, mode):
         ctk.set_appearance_mode(mode)
 
